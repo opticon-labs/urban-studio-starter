@@ -77,3 +77,18 @@ describe('scene store', () => {
     expect(useSceneStore.getState().scene.bookmarks).toHaveLength(1);
   });
 });
+
+describe('plugin defaults', () => {
+  test('setPluginEnabled(true) 는 plugins[id] 를 만들어 "건드렸음"을 남긴다', () => {
+    useSceneStore.getState().setPluginEnabled('example', true);
+    expect(useSceneStore.getState().scene.plugins.example).toEqual({});
+  });
+
+  test('applyPluginDefaults: 기본 꺼짐 플러그인은 건드리지 않았을 때만 꺼진다', async () => {
+    const { applyPluginDefaults } = await import('../../src/core/loaders/loadSite');
+    const fresh = applyPluginDefaults(emptyScene());
+    expect(fresh.disabledPlugins).toContain('example');
+    const touched = applyPluginDefaults({ ...emptyScene(), plugins: { example: {} } });
+    expect(touched.disabledPlugins).not.toContain('example');
+  });
+});

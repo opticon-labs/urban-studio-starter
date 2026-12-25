@@ -2,6 +2,7 @@
 import type { TerrainGrid } from '@/shared/terrain';
 import { emptyScene, type LayerCollection, type SceneFile, type SiteManifest } from '@/shared/types';
 import { useSceneStore, type SiteData } from '@/core/store';
+import { plugins } from '@/plugins';
 
 async function getJson<T>(url: string): Promise<T> {
   const res = await fetch(url);
@@ -33,9 +34,17 @@ export async function loadSite(base = '/data/'): Promise<void> {
 
 export async function loadScene(url = '/scene.json'): Promise<void> {
   try {
-    const scene = await getJson<SceneFile>(url);
-    useSceneStore.getState().setScene({ ...emptyScene(), ...scene });
+    const scene = { ...emptyScene(), ...(await getJson<SceneFile>(url)) };
+    useSceneStore.getState().setScene(applyPluginDefaults(scene));
   } catch {
-    useSceneStore.getState().setScene(emptyScene());
+    useSceneStore.getState().setScene(applyPluginDefaults(emptyScene()));
   }
+}
+
+/** defaultEnabled=false 인 플러그인은 사용자가 한 번도 건드리지 않았다면 꺼진 상태로 시작한다. */
+export function applyPluginDefaults(scene: SceneFile): SceneFile {
+  const touched = new Set(Object.keys(scene.plugins));
+  const disabled = new Set(scene.disabledPlugins);
+  for (const p of plugins) if (!p.defaultEnabled && !touched.has(p.id)) disabled.add(p.id);
+  return { ...scene, disabledPlugins: [...disabled] };
 }

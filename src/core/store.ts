@@ -151,6 +151,8 @@ export const useSceneStore = create<SceneState>((set) => {
     setPluginEnabled: (id, on) =>
       patchScene((sc) => ({
         ...sc,
+        // 켜면 plugins[id] 를 만들어 "사용자가 건드린 플러그인"으로 표시(기본 꺼짐 플러그인이 다시 꺼지지 않게)
+        plugins: on && !(id in sc.plugins) ? { ...sc.plugins, [id]: {} } : sc.plugins,
         disabledPlugins: on ? sc.disabledPlugins.filter((p) => p !== id) : sc.disabledPlugins.includes(id) ? sc.disabledPlugins : [...sc.disabledPlugins, id],
       })),
     markSaved: () => set({ dirty: false }),

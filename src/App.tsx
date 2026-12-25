@@ -9,6 +9,10 @@ import { ModelsPanel } from '@/core/panels/ModelsPanel';
 import { LayersPanel } from '@/core/panels/LayersPanel';
 import { BuildingInfo } from '@/core/panels/BuildingInfo';
 import { DemolishedPanel } from '@/core/panels/DemolishedPanel';
+import { PluginsPanel } from '@/core/panels/PluginsPanel';
+import { PluginPanels } from '@/plugins/PluginPanels';
+import { PluginScenes } from '@/plugins/PluginScenes';
+import { ScreenshotBridge } from '@/core/scene/ScreenshotBridge';
 import { loadScene, loadSite } from '@/core/loaders/loadSite';
 import { useSceneStore } from '@/core/store';
 
@@ -29,7 +33,9 @@ export default function App() {
           <BuildingInfo />
           <ModelsPanel />
           <DemolishedPanel />
+          <PluginPanels />
           <LayersPanel />
+          <PluginsPanel />
         </>
       }
     >
@@ -42,6 +48,8 @@ export default function App() {
           <SceneRoot>
             <PlacedModels />
             <TransformGizmo />
+            <PluginScenes />
+            <ScreenshotBridge />
           </SceneRoot>
           {!site && <div className="absolute inset-0 flex items-center justify-center text-slate-500">대상지 불러오는 중…</div>}
         </ModelDropZone>
