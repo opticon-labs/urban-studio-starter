@@ -5,6 +5,7 @@ import { useSceneStore } from '@/core/store';
 import type { PlacedModel } from '@/shared/types';
 import { modelUrl } from '@/core/geo/coords';
 import { isClick } from './Terrain';
+import { SceneErrorBoundary } from './SceneErrorBoundary';
 
 /** 배치된 모델의 three 오브젝트·원본 bounds 레지스트리(기즈모·지면 놓기가 쓴다). */
 const objects = new Map<string, Object3D>();
@@ -45,6 +46,24 @@ export function PlacedModels() {
   const models = useSceneStore((s) => s.scene.models);
   const compareBefore = useSceneStore((s) => s.compareBefore);
   useEffect(() => () => { objects.clear(); bounds.clear(); }, []);
+  const setSceneError = useSceneStore((s) => s.setSceneError);
   if (compareBefore) return null;
-  return <>{models.map((m) => <PlacedModelMesh key={m.id} model={m} />)}</>;
+  return (
+    <>
+      {models.map((m) => (
+        <SceneErrorBoundary
+          key={m.id}
+          resetKey={m.file}
+          onError={(msg) =>
+            setSceneError(
+              `model:${m.id}`,
+              `"${m.file}" 을(를) 불러올 수 없습니다. public/${m.file} 파일이 있는지(지웠거나 이름을 바꾸지 않았는지), git 에 커밋됐는지 확인하세요. (${msg.slice(0, 120)})`,
+            )
+          }
+        >
+          <PlacedModelMesh model={m} />
+        </SceneErrorBoundary>
+      ))}
+    </>
+  );
 }

@@ -15,7 +15,7 @@ import { buildTerrainGrid, baseZOf } from './lib/terrain-build';
 import { classifyFile, isParcelLayer, FLOOR_FIELDS, CONTOUR_Z_FIELDS, SPOT_Z_FIELDS, type LayerKey } from './layer-map';
 import { FLOOR_HEIGHT, floorsToHeight } from '../src/shared/terrain';
 import type { SiteManifest, LayerName } from '../src/shared/types';
-import { parseArgs, optNumber, optString } from './lib/cli-args';
+import { parseArgs, mergeSplitPair, optNumber, optString } from './lib/cli-args';
 
 export interface ImportOptions {
   folders: string[];
@@ -86,9 +86,17 @@ export async function runImport(opts: ImportOptions): Promise<ImportResult> {
   });
 
   // 2. 좌표계
-  const prjPath = [...bases, ...parcelBases].map((b) => b + '.prj').find((p) => existsSync(p));
+  const prjPaths = [...bases, ...parcelBases].map((b) => b + '.prj').filter((p) => existsSync(p));
+  const prjPath = prjPaths[0];
   if (!prjPath) throw new Error('.prj 파일이 없어 좌표계를 알 수 없습니다. 수치지도 폴더 전체(.shp/.shx/.dbf/.prj)를 압축 해제했는지 확인하세요.');
   const wkt = readFileSync(prjPath, 'utf-8').trim();
+  const normPrj = (t: string) => t.replace(/\s+/g, '');
+  const other = prjPaths.find((p) => normPrj(readFileSync(p, 'utf-8')) !== normPrj(wkt));
+  if (other) {
+    throw new Error(
+      `입력 폴더들의 좌표계(.prj)가 서로 다릅니다: ${basename(prjPath)} vs ${other}. 재투영은 하지 않으므로 같은 원점(중부/서부/동부)의 자료만 함께 넣으세요.`,
+    );
+  }
   const prj = parsePrj(wkt);
   if (!prj.unitMeters) throw new Error(`좌표계가 미터 단위 투영이 아닙니다(.prj: ${basename(prjPath)}). 수치지도는 TM(중부/서부/동부원점) 좌표여야 합니다.`);
 
@@ -106,6 +114,16 @@ export async function runImport(opts: ImportOptions): Promise<ImportResult> {
   const everything = [...Object.values(raw).flat(), ...rawParcels];
   const rawBbox = bboxOf(everything);
   const center = opts.center ? parseCenter(opts.center, wkt) : { E: (rawBbox.minX + rawBbox.maxX) / 2, N: (rawBbox.minY + rawBbox.maxY) / 2 };
+  if (opts.center && everything.length > 0) {
+    const pad = 5000; // 데이터 범위에서 5 km 넘게 벗어나면 입력 실수로 본다
+    if (center.E < rawBbox.minX - pad || center.E > rawBbox.maxX + pad || center.N < rawBbox.minY - pad || center.N > rawBbox.maxY + pad) {
+      const sw = toLatLon(wkt, rawBbox.minX, rawBbox.minY), ne = toLatLon(wkt, rawBbox.maxX, rawBbox.maxY);
+      throw new Error(
+        `--center 가 데이터 범위 밖입니다 (위도,경도 순서인지 확인하세요: "${opts.center}"). ` +
+          `데이터 범위: 위도 ${sw.lat.toFixed(4)}~${ne.lat.toFixed(4)}, 경도 ${sw.lon.toFixed(4)}~${ne.lon.toFixed(4)}`,
+      );
+    }
+  }
   const E0 = Math.round(center.E), N0 = Math.round(center.N);
   const shift = (fs: AnyFeature[]) => {
     const moved = fs.map((f) => translateFeature(f, E0, N0));
@@ -204,7 +222,9 @@ export async function runImport(opts: ImportOptions): Promise<ImportResult> {
 }
 
 async function main() {
-  const { positional, options } = parseArgs(process.argv.slice(2));
+  const parsed = parseArgs(process.argv.slice(2));
+  mergeSplitPair(parsed, 'center');
+  const { positional, options } = parsed;
   if (positional.length === 0 || options.help) {
     console.log('사용법: npm run import -- <수치지도 폴더...> [--extra <폴더>] [--center 위도,경도] [--radius 800] [--res 2] [--out public/data]');
     process.exit(positional.length === 0 ? 1 : 0);

@@ -49,6 +49,8 @@ export interface SceneState {
   screenshot: (() => Promise<Blob>) | null;
   /** 기즈모 드래그 중에는 지형 클릭으로 선택이 풀리지 않게 */
   gizmoDragging: boolean;
+  /** Canvas 안 조각별 오류(키: `model:<id>` 또는 `plugin:<id>`). 페이지는 살아 있고 패널에 안내만 띄운다. */
+  sceneErrors: Record<string, string>;
 
   setSiteData(site: SiteManifest, data: SiteData, terrain: TerrainGrid): void;
   setLoadError(msg: string): void;
@@ -75,6 +77,7 @@ export interface SceneState {
   setCamera(api: CameraApi | null): void;
   setScreenshot(fn: (() => Promise<Blob>) | null): void;
   setGizmoDragging(on: boolean): void;
+  setSceneError(key: string, message: string | null): void;
 }
 
 export const newId = () => Math.random().toString(36).slice(2, 10);
@@ -99,6 +102,7 @@ export const useSceneStore = create<SceneState>((set) => {
     camera: null,
     screenshot: null,
     gizmoDragging: false,
+    sceneErrors: {},
 
     setSiteData: (site, data, terrain) => set({ site, data, terrain, loadError: null }),
     setLoadError: (loadError) => set({ loadError }),
@@ -162,6 +166,12 @@ export const useSceneStore = create<SceneState>((set) => {
     setCamera: (camera) => set({ camera }),
     setScreenshot: (screenshot) => set({ screenshot }),
     setGizmoDragging: (gizmoDragging) => set({ gizmoDragging }),
+    setSceneError: (key, message) =>
+      set((s) => {
+        const next = { ...s.sceneErrors };
+        if (message) next[key] = message; else delete next[key];
+        return { sceneErrors: next };
+      }),
   };
 });
 

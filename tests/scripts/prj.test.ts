@@ -33,5 +33,7 @@ describe('prj', () => {
     const b = parseCenter('203313,551441', WKT);
     expect(b).toEqual({ E: 203313, N: 551441 });
     expect(() => parseCenter('abc', WKT)).toThrow();
+    expect(() => parseCenter('37.5,', WKT)).toThrow(/형식/);
+    expect(() => parseCenter(',127.0', WKT)).toThrow(/형식/);
   });
 });

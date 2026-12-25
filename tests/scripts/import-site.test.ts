@@ -49,6 +49,18 @@ describe('runImport', () => {
     await expect(runImport({ folders: [src], out: mk() })).rejects.toThrow(/미터/);
   });
 
+  test('--center 를 경도,위도 순서로 주면 범위 밖 오류(순서 안내 포함)', async () => {
+    await expect(runImport({ folders: [FIX], out: mk(), center: '127.0375,37.5625', radius: 800, log: () => {} })).rejects.toThrow(/순서/);
+  });
+
+  test('입력 폴더들의 .prj 가 서로 다르면 오류', async () => {
+    const other = mk();
+    for (const ext of ['shp', 'dbf', 'shx', 'prj']) copyFileSync(join(FIX, `N3P_F0020000.${ext}`), join(other, `N3P_F0020000.${ext}`));
+    const wkt = readFileSync(join(other, 'N3P_F0020000.prj'), 'utf-8');
+    writeFileSync(join(other, 'N3P_F0020000.prj'), wkt.replace('false_northing",600000', 'false_northing",500000'));
+    await expect(runImport({ folders: [FIX, other], out: mk(), log: () => {} })).rejects.toThrow(/좌표계.*다릅니다/);
+  });
+
   test('shp가 하나도 없으면 오류', async () => {
     const src = mk();
     mkdirSync(join(src, 'empty'));

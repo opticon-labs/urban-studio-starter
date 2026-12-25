@@ -2,16 +2,17 @@
  * 수치지도(국토지리정보원 v2) 파일명 코드 → 우리 레이어 매핑.
  * 다른 레이어를 추가하고 싶으면 이 표에 한 줄만 더하면 된다.
  *   N3A = 면, N3L = 선, N3P = 점 / A 교통, B 건물, E 수계, F 지형
+ *   둘째 글자는 축척(1 = 1:1,000, 3 = 1:5,000, 5 = 1:25,000) — 어느 축척이든 읽는다.
  */
 export type LayerKey = 'buildings' | 'roads' | 'roadCenter' | 'water' | 'contours' | 'spotHeights';
 
 export const LAYER_MAP: { key: LayerKey; pattern: RegExp; label: string }[] = [
-  { key: 'buildings', pattern: /^N3A_B001/i, label: '건물' },
-  { key: 'roads', pattern: /^N3A_A001/i, label: '도로경계' },
-  { key: 'roadCenter', pattern: /^N3L_A002/i, label: '도로중심선' },
-  { key: 'water', pattern: /^N3A_E00[135]/i, label: '하천·호소' },
-  { key: 'contours', pattern: /^N3L_F001/i, label: '등고선' },
-  { key: 'spotHeights', pattern: /^N3P_F002/i, label: '표고점' },
+  { key: 'buildings', pattern: /^N\dA_B001/i, label: '건물' },
+  { key: 'roads', pattern: /^N\dA_A001/i, label: '도로경계' },
+  { key: 'roadCenter', pattern: /^N\dL_A002/i, label: '도로중심선' },
+  { key: 'water', pattern: /^N\dA_E00[135]/i, label: '하천·호소' },
+  { key: 'contours', pattern: /^N\dL_F001/i, label: '등고선' },
+  { key: 'spotHeights', pattern: /^N\dP_F002/i, label: '표고점' },
 ];
 
 /** 건물 속성에서 층수를 읽는 필드명 후보(앞에서부터 먼저 발견되는 것). */

@@ -10,6 +10,7 @@ import { groundModel } from '@/core/editor/placement';
 export function ModelsPanel() {
   const models = useSceneStore((s) => s.scene.models);
   const selectedId = useSceneStore((s) => s.selectedId);
+  const sceneErrors = useSceneStore((s) => s.sceneErrors);
   const { select, updateModel, removeModel, duplicateModel } = useSceneStore.getState();
   const heightAt = useTerrainHeight();
   const [editing, setEditing] = useState<string | null>(null);
@@ -39,6 +40,9 @@ export function ModelsPanel() {
               )}
               <input type="checkbox" checked={m.visible} onChange={(e) => updateModel(m.id, { visible: e.target.checked })} title="표시" className="accent-blue-600" disabled={!isDev} />
             </div>
+            {sceneErrors[`model:${m.id}`] && (
+              <p className="mt-1 rounded border border-amber-300 bg-amber-50 p-1 text-xs text-amber-900">{sceneErrors[`model:${m.id}`]}</p>
+            )}
             {sel && (
               <div className="mt-2 flex flex-col gap-1 text-xs text-slate-600">
                 <div className="tabular-nums">

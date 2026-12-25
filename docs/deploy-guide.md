@@ -59,7 +59,7 @@ Rhino 수정 → GLB 재내보내기 → npm run dev 에서 드롭·배치·저�
 |---|---|
 | 빌드 로그에 `Node.js version` 관련 오류 | 환경변수 `NODE_VERSION=22` |
 | 빌드는 됐는데 화면이 빈 페이지 | 브라우저 F12 Console 확인. 보통 `public/data/site.json` 이 커밋되지 않은 경우 |
-| 모델이 로컬에서는 보이는데 배포에서 안 보임 | `public/models/*.glb` 가 커밋됐는지, 파일명에 특수문자 없는지 |
+| 배포에서 모델 섹션에 노란 "불러올 수 없습니다" 안내 | `public/models/*.glb` 가 커밋·푸시됐는지 (`git status`) |
 | `File too large` | GLB 25 MB 초과 → docs/rhino-export.md §5 |
 | GitHub Actions 빨간 X | `npm test` / `npm run typecheck` 를 로컬에서 돌려 같은 오류를 ChatGPT 에게 |
 

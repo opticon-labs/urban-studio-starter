@@ -19,9 +19,10 @@ export function fromLatLon(wkt: string, lat: number, lon: number): { E: number; 
 
 /** "a,b" — |a|<=90 && |b|<=180 이면 위도,경도로, 아니면 TM E,N 으로 해석한다. */
 export function parseCenter(arg: string, wkt: string): { E: number; N: number } {
-  const parts = arg.split(',').map((s) => Number(s.trim()));
-  if (parts.length !== 2 || parts.some((n) => !Number.isFinite(n))) {
-    throw new Error(`--center 형식이 잘못되었습니다: "${arg}" (예: 37.56,127.04 또는 203313,551441)`);
+  const raw = arg.split(',').map((s) => s.trim());
+  const parts = raw.map((s) => Number(s));
+  if (raw.length !== 2 || raw.some((s) => s === '') || parts.some((n) => !Number.isFinite(n))) {
+    throw new Error(`--center 형식이 잘못되었습니다: "${arg}" (예: 37.56,127.04 또는 203313,551441 — 쉼표 뒤에 공백이 있으면 따옴표로 감싸세요)`);
   }
   const [a, b] = parts;
   if (Math.abs(a) <= 90 && Math.abs(b) <= 180) return fromLatLon(wkt, a, b);

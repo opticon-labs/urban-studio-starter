@@ -11,6 +11,8 @@ describe('classifyFile', () => {
     ['N3A_E0052114.shp', 'water'],
     ['n3l_f0010000.shp', 'contours'],
     ['N3P_F0020000.shp', 'spotHeights'],
+    ['N1A_B0010000.shp', 'buildings'], // 1:1,000 축척 접두어
+    ['N5L_F0010000.shp', 'contours'], // 1:25,000
   ])('%s → %s', (name, key) => {
     expect(classifyFile(name)).toBe(key);
   });
