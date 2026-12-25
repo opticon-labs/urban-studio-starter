@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import type { ThreeEvent } from '@react-three/fiber';
 import { useSceneStore, visibleDemolished } from '@/core/store';
 import { buildBuildingsGeometry, pickBuilding, type BuildingFeature } from './buildingGeometry';
+import { isClick } from './Terrain';
 
 export const BUILDING_COLOR = '#d8d4cc';
 
@@ -21,14 +22,14 @@ export function Buildings() {
 
   if (!built || !visible) return null;
 
-  const onPointerDown = (e: ThreeEvent<PointerEvent>) => {
-    if (e.faceIndex === undefined || e.faceIndex === null) return;
+  const onClick = (e: ThreeEvent<MouseEvent>) => {
+    if (e.faceIndex === undefined || e.faceIndex === null || !isClick(e)) return;
     e.stopPropagation();
     selectBuilding(pickBuilding(built.ranges, e.faceIndex));
   };
 
   return (
-    <mesh geometry={built.geometry} castShadow receiveShadow onPointerDown={onPointerDown}>
+    <mesh geometry={built.geometry} castShadow receiveShadow onClick={onClick}>
       <meshStandardMaterial color={BUILDING_COLOR} roughness={0.9} metalness={0} />
     </mesh>
   );

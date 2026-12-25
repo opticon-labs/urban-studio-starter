@@ -47,6 +47,8 @@ export interface SceneState {
   sunDirection: Vec3;
   camera: CameraApi | null;
   screenshot: (() => Promise<Blob>) | null;
+  /** 기즈모 드래그 중에는 지형 클릭으로 선택이 풀리지 않게 */
+  gizmoDragging: boolean;
 
   setSiteData(site: SiteManifest, data: SiteData, terrain: TerrainGrid): void;
   setLoadError(msg: string): void;
@@ -72,6 +74,7 @@ export interface SceneState {
   setCompareBefore(on: boolean): void;
   setCamera(api: CameraApi | null): void;
   setScreenshot(fn: (() => Promise<Blob>) | null): void;
+  setGizmoDragging(on: boolean): void;
 }
 
 export const newId = () => Math.random().toString(36).slice(2, 10);
@@ -95,6 +98,7 @@ export const useSceneStore = create<SceneState>((set) => {
     sunDirection: [0.4, 0.8, 0.3],
     camera: null,
     screenshot: null,
+    gizmoDragging: false,
 
     setSiteData: (site, data, terrain) => set({ site, data, terrain, loadError: null }),
     setLoadError: (loadError) => set({ loadError }),
@@ -155,6 +159,7 @@ export const useSceneStore = create<SceneState>((set) => {
     setCompareBefore: (compareBefore) => set({ compareBefore }),
     setCamera: (camera) => set({ camera }),
     setScreenshot: (screenshot) => set({ screenshot }),
+    setGizmoDragging: (gizmoDragging) => set({ gizmoDragging }),
   };
 });
 

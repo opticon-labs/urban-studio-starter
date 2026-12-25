@@ -32,20 +32,22 @@ export function terrainGeometry(grid: TerrainGrid): BufferGeometry {
   return g;
 }
 
-/** 높이 격자 → 지형 메쉬. 클릭하면 선택 해제. */
+/** 드래그(카메라 회전)가 아니라 제자리 클릭일 때만 true */
+export const isClick = (e: { delta: number }) => e.delta < 4;
+
+/** 높이 격자 → 지형 메쉬. 빈 땅을 클릭하면 선택 해제. */
 export function Terrain() {
   const terrain = useSceneStore((s) => s.terrain);
-  const select = useSceneStore((s) => s.select);
-  const selectBuilding = useSceneStore((s) => s.selectBuilding);
   const geometry = useMemo(() => (terrain ? terrainGeometry(terrain) : null), [terrain]);
   if (!geometry) return null;
+  const deselect = (e: { delta: number }) => {
+    const st = useSceneStore.getState();
+    if (!isClick(e) || st.gizmoDragging) return;
+    st.select(null);
+    st.selectBuilding(null);
+  };
   return (
-    <mesh
-      geometry={geometry}
-      receiveShadow
-      onPointerMissed={() => { select(null); selectBuilding(null); }}
-      onPointerDown={(e) => { if (e.button === 0) { select(null); selectBuilding(null); } }}
-    >
+    <mesh geometry={geometry} receiveShadow onClick={deselect} onPointerMissed={deselect}>
       <meshStandardMaterial color={TERRAIN_COLOR} roughness={1} metalness={0} />
     </mesh>
   );
