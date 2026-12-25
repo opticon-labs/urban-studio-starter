@@ -27,6 +27,7 @@
     "react-dom": "^19.3.1",
     "suncalc": "^2.1.4",
     "three": "^0.188.0",
+    "three-stdlib": "^2.36.1",
     "zustand": "^5.1.1"
   },
   "devDependencies": {
