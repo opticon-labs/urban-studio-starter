@@ -7,6 +7,8 @@ import { ModelDropZone } from '@/core/editor/ModelDropZone';
 import { SaveControls } from '@/core/editor/SaveControls';
 import { ModelsPanel } from '@/core/panels/ModelsPanel';
 import { LayersPanel } from '@/core/panels/LayersPanel';
+import { BuildingInfo } from '@/core/panels/BuildingInfo';
+import { DemolishedPanel } from '@/core/panels/DemolishedPanel';
 import { loadScene, loadSite } from '@/core/loaders/loadSite';
 import { useSceneStore } from '@/core/store';
 
@@ -24,7 +26,9 @@ export default function App() {
       toolbar={<SaveControls />}
       sidebar={
         <>
+          <BuildingInfo />
           <ModelsPanel />
+          <DemolishedPanel />
           <LayersPanel />
         </>
       }
