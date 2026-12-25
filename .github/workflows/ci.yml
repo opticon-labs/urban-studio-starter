@@ -14,5 +14,6 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      - run: npm run import -- tests/fixtures/shp --radius 300 --out tmp-data
       - run: npm run typecheck
       - run: npm run build
