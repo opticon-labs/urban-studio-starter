@@ -10,10 +10,14 @@ import { CameraRig } from './CameraRig';
 export function SceneRoot({ children }: { children?: React.ReactNode }) {
   return (
     <Canvas
-      shadows
+      shadows="variance"
       camera={{ fov: 45, near: 0.5, far: 20000, position: [400, 300, 400] }}
       gl={{ preserveDrawingBuffer: true, antialias: true }}
       className="bg-slate-200"
+      onCreated={(state) => {
+        // 개발 중 콘솔에서 window.__r3f.scene / .gl / .camera 로 장면을 들여다볼 수 있게
+        if (import.meta.env.DEV) (window as unknown as { __r3f: unknown }).__r3f = state;
+      }}
     >
       <Lights />
       <Terrain />

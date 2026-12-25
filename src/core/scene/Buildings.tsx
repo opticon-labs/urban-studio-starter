@@ -30,7 +30,7 @@ export function Buildings() {
 
   return (
     <mesh geometry={built.geometry} castShadow receiveShadow onClick={onClick}>
-      <meshStandardMaterial color={BUILDING_COLOR} roughness={0.9} metalness={0} />
+      <meshStandardMaterial color={BUILDING_COLOR} roughness={0.9} metalness={0} flatShading />
     </mesh>
   );
 }

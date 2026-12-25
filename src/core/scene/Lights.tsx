@@ -16,15 +16,15 @@ export function Lights() {
         position={[sun[0] * dist, Math.max(sun[1], 0.02) * dist, sun[2] * dist]}
         intensity={night ? 0 : 2.2}
         castShadow
-        shadow-mapSize={[2048, 2048]}
-        shadow-bias={-0.0004}
-        shadow-camera-left={-half}
-        shadow-camera-right={half}
-        shadow-camera-top={half}
-        shadow-camera-bottom={-half}
-        shadow-camera-near={1}
-        shadow-camera-far={dist * 3}
-      />
+        shadow-mapSize={[4096, 4096]}
+        shadow-bias={-0.0002}
+        shadow-normalBias={0.3}
+        shadow-radius={3}
+        shadow-blurSamples={8}
+      >
+        {/* 그림자 카메라는 props 로 바꾸면 투영행렬이 갱신되지 않으므로 직접 만들어 붙인다 */}
+        <orthographicCamera key={`${half}-${dist}`} attach="shadow-camera" args={[-half, half, half, -half, 1, dist * 3]} />
+      </directionalLight>
       <Environment files="/env/sky.hdr" background={false} environmentIntensity={night ? 0.2 : 0.6} />
     </>
   );

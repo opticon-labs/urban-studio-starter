@@ -17,9 +17,24 @@ function closedRing(ring: Position[]): Position[] {
   return x0 === xn && y0 === yn ? ring.slice(0, -1) : ring;
 }
 
+function signedArea(ring: Position[]): number {
+  let a = 0;
+  for (let i = 0, n = ring.length; i < n; i++) {
+    const [x1, y1] = ring[i];
+    const [x2, y2] = ring[(i + 1) % n];
+    a += x1 * y2 - x2 * y1;
+  }
+  return a / 2;
+}
+
+/** 외곽은 반시계, 구멍은 시계방향으로 맞춘다(수치지도는 반대로 들어온다). 옆면 법선이 바깥을 향하게 하기 위함. */
+function orient(ring: Position[], ccw: boolean): Position[] {
+  return signedArea(ring) > 0 === ccw ? ring : [...ring].reverse();
+}
+
 function extrudePolygon(rings: Position[][], baseZ: number, height: number, positions: number[], indices: number[]) {
-  const outer = closedRing(rings[0]);
-  const holes = rings.slice(1).map(closedRing);
+  const outer = orient(closedRing(rings[0]), true);
+  const holes = rings.slice(1).map((r) => orient(closedRing(r), false));
   if (outer.length < 3) return;
   const top = baseZ + height;
   const toV2 = (r: Position[]) => r.map(([x, y]) => new Vector2(x, y));
